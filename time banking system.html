@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Time Banking System</title>
+
+<style>
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#141e30,#243b55);
+    color:#fff;
+    margin:0;
+}
+header{
+    padding:20px;
+    text-align:center;
+    font-size:28px;
+    background:#00000088;
+}
+.container{
+    display:flex;
+    min-height:90vh;
+}
+.menu{
+    width:28%;
+    background:#111;
+    padding:20px;
+}
+.menu button{
+    width:100%;
+    margin:6px 0;
+    padding:12px;
+    border:none;
+    border-radius:6px;
+    background:#333;
+    color:#fff;
+    cursor:pointer;
+    transition:0.3s;
+}
+.menu button:hover{
+    background:#00c6ff;
+    color:#000;
+}
+.content{
+    width:72%;
+    padding:25px;
+}
+.card{
+    background:#1e1e2f;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 0 10px #000;
+}
+input,select,textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+    border:none;
+}
+button.action{
+    background:#00c6ff;
+    border:none;
+    padding:10px 20px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:10px;
+}
+.log{
+    background:#0f172a;
+    padding:12px;
+    border-radius:8px;
+    margin-top:15px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>⏳ Time Banking System </header>
+
+<div class="container">
+
+<div class="menu">
+<button onclick="show('register')">1. Register User</button>
+<button onclick="show('skill')">2. Add Skill</button>
+<button onclick="show('provide')">3. Provide Service</button>
+<button onclick="show('use')">4. Use Service</button>
+<button onclick="show('emergency')">5. Emergency Request 🆘</button>
+<button onclick="show('profile')">6. View Profile</button>
+<button onclick="show('analytics')">7. Community Analytics</button>
+</div>
+
+<div class="content">
+<div id="box" class="card">
+<h2>Welcome 👋</h2>
+<p>Select an option.</p>
+</div>
+</div>
+
+</div>
+
+<script>
+let users = {};
+let totalHours = 0;
+let serviceProvidedLog = [];
+let serviceUsedLog = [];
+let emergencyRequests = [];
+
+function show(type){
+let box=document.getElementById("box");
+
+if(type==="register"){
+box.innerHTML=`
+<h2>Register User</h2>
+<input id="rname" placeholder="User Name">
+<select id="rtype">
+<option>Student</option>
+<option>Worker</option>
+<option>Professional</option>
+</select>
+<button class="action" onclick="register()">Register</button>`;
+}
+
+if(type==="skill"){
+box.innerHTML=`
+<h2>Add Skill</h2>
+<input id="sname" placeholder="User Name">
+<input id="skill" placeholder="Skill Name">
+<button class="action" onclick="addSkill()">Add Skill</button>`;
+}
+
+if(type==="provide"){
+box.innerHTML=`
+<h2>Provide Service</h2>
+<input id="pname" placeholder="User Name">
+<input id="ptype" placeholder="Type of Service (e.g. Teaching, Repair)">
+<input id="phours" type="number" placeholder="Hours Provided">
+<button class="action" onclick="provide()">Submit</button>
+<div id="provideLog" class="log"></div>`;
+}
+
+if(type==="use"){
+box.innerHTML=`
+<h2>Use Service</h2>
+<input id="uname" placeholder="User Name">
+<input id="utype" placeholder="Type of Service Needed">
+<input id="uhours" type="number" placeholder="Hours Needed">
+<button class="action" onclick="useService()">Use</button>
+<div id="useLog" class="log"></div>`;
+}
+
+if(type==="emergency"){
+box.innerHTML=`
+<h2>Emergency Request 🆘</h2>
+<input id="ename" placeholder="User Name">
+<select id="etype">
+<option>Medical Emergency</option>
+<option>Accident</option>
+<option>Disaster Relief</option>
+<option>Urgent Repair</option>
+</select>
+<textarea id="edesc" placeholder="Describe the emergency"></textarea>
+<button class="action" onclick="requestEmergency()">Submit Request</button>
+<div id="emergencyLog" class="log"></div>`;
+}
+
+if(type==="profile"){
+box.innerHTML=`
+<h2>View Profile</h2>
+<input id="vname" placeholder="User Name">
+<button class="action" onclick="viewProfile()">View</button>`;
+}
+
+if(type==="analytics"){
+box.innerHTML=`
+<h2>Community Analytics</h2>
+<p>Total Users: ${Object.keys(users).length}</p>
+<p>Total Time Exchanged: ${totalHours} hours</p>
+<p>Total Emergency Requests: ${emergencyRequests.length}</p>`;
+}
+}
+
+function register(){
+let name=rname.value.trim();
+if(!name){ alert("Enter name"); return; }
+users[name]={type:rtype.value,skills:[],credits:0};
+alert("User Registered ✅");
+}
+
+function addSkill(){
+let name=sname.value;
+if(!users[name]){ alert("User not found ❌"); return; }
+users[name].skills.push(skill.value);
+alert("Skill Added ✅");
+}
+
+function provide(){
+let name=pname.value;
+let type=ptype.value;
+let hours=Number(phours.value);
+
+if(!users[name] || hours<=0 || !type){ alert("Invalid input"); return; }
+
+users[name].credits+=hours;
+totalHours+=hours;
+
+let entry = `${name} provided ${hours} hour(s) of ${type} service on ${new Date().toLocaleString()}`;
+serviceProvidedLog.push(entry);
+
+document.getElementById("provideLog").innerHTML =
+"<b>Service Provided History</b><br>" +
+serviceProvidedLog.map(e=>"• "+e).join("<br>");
+}
+
+function useService(){
+let name=uname.value;
+let type=utype.value;
+let hours=Number(uhours.value);
+
+if(!users[name] || hours<=0 || !type){ alert("Invalid input"); return; }
+if(users[name].credits < hours){
+alert("Insufficient credits");
+return;
+}
+
+users[name].credits-=hours;
+
+let entry = `${name} used ${hours} hour(s) of ${type} service. Remaining credits: ${users[name].credits}`;
+serviceUsedLog.push(entry);
+
+document.getElementById("useLog").innerHTML =
+"<b>Service Usage History</b><br>" +
+serviceUsedLog.map(e=>"• "+e).join("<br>");
+}
+
+function requestEmergency(){
+let name = ename.value;
+let type = etype.value;
+let desc = edesc.value;
+
+if(!users[name]){ alert("User not found ❌"); return; }
+
+let entry = `${name} requested ${type} on ${new Date().toLocaleString()}<br>Reason: ${desc}`;
+emergencyRequests.push(entry);
+
+document.getElementById("emergencyLog").innerHTML =
+"<b>Emergency Requests</b><br>" +
+emergencyRequests.map(e=>"• "+e).join("<br>");
+}
+
+function viewProfile(){
+let u=users[vname.value];
+if(!u){ alert("User not found ❌"); return; }
+
+document.getElementById("box").innerHTML=`
+<h2>${vname.value}</h2>
+<p><b>Type:</b> ${u.type}</p>
+<p><b>Skills:</b> ${u.skills.join(", ") || "None"}</p>
+<p><b>Credits:</b> ${u.credits}</p>`;
+}
+</script>
+
+</body>
+</html>
